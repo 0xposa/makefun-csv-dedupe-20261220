@@ -1,18 +1,15 @@
-// main.mjs - CSV dedupe: one read, one pass, one write.
-// Rows compare as whole lines, so no CSV parsing is needed. A Set gives
-// O(1) duplicate checks; testing its size after add() folds lookup and
-// insert into one hash probe. First occurrence wins, order is kept, and
-// output lines are joined once instead of concatenated row by row.
-import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
-const f = readdirSync('/input').find((x) => x.endsWith('.in'));
-const lines = readFileSync('/input/' + f, 'utf8').split('\n');
-if (lines.at(-1) === '') lines.pop(); // single trailing empty line: ignore
-const seen = new Set();
-const out = lines.length ? [lines[0]] : []; // header once, unchanged
-for (let i = 1; i < lines.length; i++) {
-  const n = seen.size;
-  seen.add(lines[i]);
-  if (seen.size > n) out.push(lines[i]);
-}
-mkdirSync('/output', { recursive: true });
-writeFileSync('/output/' + f.slice(0, -3) + '.out', out.length ? out.join('\n') + '\n' : '');
+// main.mjs — CSV dedupe: one read, one pass, one write.
+// Rows compare as whole lines, so no CSV parser is needed: split once,
+// then a Set gives O(1) duplicate checks. add() + size test folds lookup
+// and insert into one hash probe (no has()+add() double probe). Header is
+// emitted once and kept out of the Set, so a data row equal to it still
+// counts as data. First wins, order kept, joined once. O(rows) time.
+import {readFileSync,writeFileSync,readdirSync,mkdirSync} from 'node:fs';
+const f=readdirSync('/input').find(x=>x.endsWith('.in'));
+const lines=readFileSync('/input/'+f,'utf8').split('\n');
+if(lines[lines.length-1]==='')lines.pop(); // ignore single trailing empty line
+const seen=new Set(),out=lines.length?[lines[0]]:[];
+for(let i=1;i<lines.length;i++){const n=seen.size;seen.add(lines[i]);
+  if(seen.size>n)out.push(lines[i]);}
+mkdirSync('/output',{recursive:true});
+writeFileSync('/output/'+f.slice(0,-3)+'.out',out.length?out.join('\n')+'\n':'');
